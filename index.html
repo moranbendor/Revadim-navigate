@@ -74,11 +74,18 @@
     input.addEventListener('input', updateResults);
 
     function updateResults() {
-      const filter = input.value.trim().toLowerCase();
+      const filterWords = input.value
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean);
+
       resultsList.innerHTML = '';
-      const filtered = Object.keys(locations).filter(name =>
-        name.toLowerCase().includes(filter)
-      );
+
+      const filtered = Object.keys(locations).filter(name => {
+        const normalizedName = name.toLowerCase();
+        return filterWords.every(word => normalizedName.includes(word));
+      });
 
       if (filtered.length === 0) {
         resultsList.innerHTML = '<p>לא נמצאו תוצאות</p>';
