@@ -76,13 +76,18 @@
   <div id="resultsList"></div>
 
   <script>
-    const csvUrl = 'https://docs.google.com/spreadsheets/d/1VZkWesEHADipB-1fActYG9KHHR9TKt-p3SR-DlxySq4/gviz/tq?tqx=out:csv';
+    const csvUrl = 'https://docs.google.com/spreadsheets/d/1VZkWesEHADipB-1fActYG9KHHR9TKt-p3SR-DlxySq4/gviz/tq?tqx=out:csv&sheet=מיפוי';
     const input = document.getElementById('searchInput');
     const resultsList = document.getElementById('resultsList');
     const locations = {};
 
     function clean(str) {
       return (str || '').replace(/^\"|\"$/g, '').trim();
+    }
+
+    // פיצול שורת CSV בצורה בטוחה (שמתחשבת במירכאות ופסיקים בתוך טקסט)
+    function parseCsvLine(line) {
+      return line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)|(?<=,)(?=,|$)/g) || line.split(',');
     }
 
     // מסיר ו' החיבור מתחילת מילה (למשל "וד" -> "ד", "וטלי" -> "טלי")
@@ -105,12 +110,12 @@
       .then(data => {
         const rows = data.trim().split('\n').slice(1);
         rows.forEach(row => {
-          const [nameRaw, migrash, lonRaw, latRaw, phoneRaw] = row.split(',');
-          const name = clean(nameRaw);
+          const cols = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+          const name = clean(cols[0]);
           if (!name) return;
-          const lat = clean(latRaw);
-          const lon = clean(lonRaw);
-          const phone = clean(phoneRaw).replace(/[^\d+]/g, '');
+          const lon = clean(cols[2]);
+          const lat = clean(cols[3]);
+          const phone = clean(cols[4]).replace(/[^\d+]/g, '');
           locations[name] = { lat, lon, phone };
         });
         updateResults();
@@ -124,7 +129,6 @@
 
       const filtered = Object.keys(locations).filter(name => {
         const nameWords = normalizeText(name);
-        // כל מילה שהוקלדה חייבת להתאים לתחילתה של אחת המילים בשם
         return filterWords.every(queryWord =>
           nameWords.some(nameWord => nameWord.startsWith(queryWord))
         );
