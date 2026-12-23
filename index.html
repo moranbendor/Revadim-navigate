@@ -131,10 +131,9 @@
     const locations = {};
 
     function clean(str) {
-      return (str || '').replace(/^\"|\"$/g, '').trim();
+      return (str || '').replace(/^"|"$/g, '').trim();
     }
 
-    // מסיר ו' החיבור מתחילת מילה (למשל "וד" -> "ד", "וטלי" -> "טלי")
     function normalizeHebrewWord(word) {
       if (word === 'ו') return '';
       return word.startsWith('ו') && word.length > 1 ? word.slice(1) : word;
@@ -150,7 +149,10 @@
     }
 
     fetch(csvUrl)
-      .then(response => response.text())
+      .then(response => {
+        if (!response.ok) throw new Error('שגיאה בטעינת הנתונים');
+        return response.text();
+      })
       .then(data => {
         const rows = data.trim().split('\n').slice(1);
         rows.forEach(row => {
@@ -163,6 +165,9 @@
           locations[name] = { lat, lon, phone };
         });
         updateResults();
+      })
+      .catch(err => {
+        resultsList.innerHTML = '<p>שגיאה בטעינת רשימת התושבים. נסה לרענן.</p>';
       });
 
     input.addEventListener('input', updateResults);
