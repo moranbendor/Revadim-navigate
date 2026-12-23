@@ -115,7 +115,8 @@
     <div class="modal-content">
       <div id="modalName" class="modal-title"></div>
       <button id="modalNavBtn" class="modal-btn nav-btn">ניווט</button>
-      <a id="modalCallBtn" class="modal-btn call-btn" style="display: none;">חיוג</a>
+      <a id="modalCallBtn1" class="modal-btn call-btn" style="display: none;">חיוג</a>
+      <a id="modalCallBtn2" class="modal-btn call-btn" style="display: none;">חיוג</a>
       <button class="modal-btn close-btn" onclick="closeModal()">סגור</button>
     </div>
   </div>
@@ -127,7 +128,8 @@
     const modal = document.getElementById('actionModal');
     const modalName = document.getElementById('modalName');
     const modalNavBtn = document.getElementById('modalNavBtn');
-    const modalCallBtn = document.getElementById('modalCallBtn');
+    const modalCallBtn1 = document.getElementById('modalCallBtn1');
+    const modalCallBtn2 = document.getElementById('modalCallBtn2');
     const locations = {};
 
     function clean(str) {
@@ -161,8 +163,9 @@
           if (!name) return;
           const lon = clean(cols[2]);
           const lat = clean(cols[3]);
-          const phone = clean(cols[4]).replace(/[^\d+]/g, '');
-          locations[name] = { lat, lon, phone };
+          const phone1 = clean(cols[4]).replace(/[^\d+]/g, '');
+          const phone2 = clean(cols[5]).replace(/[^\d+]/g, '');
+          locations[name] = { lat, lon, phone1, phone2 };
         });
         updateResults();
       })
@@ -198,16 +201,24 @@
     }
 
     function openModal(name) {
-      const { lat, lon, phone } = locations[name];
+      const { lat, lon, phone1, phone2 } = locations[name];
       modalName.textContent = name;
       modalNavBtn.onclick = () => navigateTo(lat, lon);
 
-      if (phone) {
-        modalCallBtn.href = `tel:${phone}`;
-        modalCallBtn.textContent = `חיוג (${phone})`;
-        modalCallBtn.style.display = 'block';
+      if (phone1) {
+        modalCallBtn1.href = `tel:${phone1}`;
+        modalCallBtn1.textContent = `חיוג (${phone1})`;
+        modalCallBtn1.style.display = 'block';
       } else {
-        modalCallBtn.style.display = 'none';
+        modalCallBtn1.style.display = 'none';
+      }
+
+      if (phone2) {
+        modalCallBtn2.href = `tel:${phone2}`;
+        modalCallBtn2.textContent = `חיוג (${phone2})`;
+        modalCallBtn2.style.display = 'block';
+      } else {
+        modalCallBtn2.style.display = 'none';
       }
 
       modal.style.display = 'flex';
