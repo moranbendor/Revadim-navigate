@@ -40,20 +40,23 @@
       margin-bottom: 20px;
     }
 
-    /* עיצוב החלונית הקופצת */
+    /* עיצוב החלונית הקופצת - ממורכזת באמצע המסך */
     .modal-overlay {
       display: none;
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
       background-color: rgba(0, 0, 0, 0.5);
       z-index: 1000;
       justify-content: center;
       align-items: center;
     }
     .modal-content {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
       background-color: #fff;
       padding: 20px;
       border-radius: 10px;
@@ -61,6 +64,7 @@
       max-width: 340px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
       text-align: center;
+      z-index: 1001;
     }
     .modal-title {
       font-size: 1.2em;
@@ -166,60 +170,4 @@
     input.addEventListener('input', updateResults);
 
     function updateResults() {
-      const filterWords = normalizeText(input.value);
-      resultsList.innerHTML = '';
-
-      const filtered = Object.keys(locations).filter(name => {
-        const nameWords = normalizeText(name);
-        return filterWords.every(queryWord =>
-          nameWords.some(nameWord => nameWord.startsWith(queryWord))
-        );
-      });
-
-      if (filtered.length === 0) {
-        resultsList.innerHTML = '<p>לא נמצאו תוצאות</p>';
-        return;
-      }
-
-      filtered.forEach(name => {
-        const button = document.createElement('button');
-        button.className = 'result-button';
-        button.textContent = name;
-        button.onclick = () => openModal(name);
-        resultsList.appendChild(button);
-      });
-    }
-
-    function openModal(name) {
-      const { lat, lon, phone } = locations[name];
-      modalName.textContent = name;
-      modalNavBtn.onclick = () => navigateTo(lat, lon);
-
-      if (phone) {
-        modalCallBtn.href = `tel:${phone}`;
-        modalCallBtn.textContent = `חיוג (${phone})`;
-        modalCallBtn.style.display = 'block';
-      } else {
-        modalCallBtn.style.display = 'none';
-      }
-
-      modal.style.display = 'flex';
-    }
-
-    function closeModal() {
-      modal.style.display = 'none';
-    }
-
-    function closeModalOnBackdrop(event) {
-      if (event.target === modal) {
-        closeModal();
-      }
-    }
-
-    function navigateTo(lat, lon) {
-      const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`;
-      window.open(url, '_blank');
-    }
-  </script>
-</body>
-</html>
+      const
