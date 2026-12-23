@@ -57,7 +57,7 @@
       return str.replace(/^\"|\"$/g, '').trim();
     }
 
-    // מסיר ו' החיבור מתחילת מילה גם באמצע ההקלדה (למשל "וד" -> "ד", "וטלי" -> "טלי")
+    // מסיר ו' החיבור מתחילת מילה (למשל "וד" -> "ד", "וטלי" -> "טלי")
     function normalizeHebrewWord(word) {
       if (word === 'ו') return '';
       return word.startsWith('ו') && word.length > 1 ? word.slice(1) : word;
@@ -93,8 +93,11 @@
       resultsList.innerHTML = '';
 
       const filtered = Object.keys(locations).filter(name => {
-        const normalizedName = normalizeText(name).join(' ');
-        return filterWords.every(word => normalizedName.includes(word));
+        const nameWords = normalizeText(name);
+        // כל מילה שהוקלדה חייבת להתאים לתחילתה של אחת המילים בשם
+        return filterWords.every(queryWord =>
+          nameWords.some(nameWord => nameWord.startsWith(queryWord))
+        );
       });
 
       if (filtered.length === 0) {
