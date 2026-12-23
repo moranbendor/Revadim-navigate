@@ -11,27 +11,55 @@
       margin-top: 30px;
       padding: 10px;
     }
-    input, button {
+    input {
       padding: 10px;
-      margin: 10px auto;
+      margin: 10px auto 20px auto;
       font-size: 1.2em;
       width: 90%;
       max-width: 400px;
       display: block;
     }
-    .result-button {
+    .result-card {
       padding: 10px;
-      margin: 5px auto;
-      font-size: 1em;
+      margin: 8px auto;
       width: 90%;
       max-width: 400px;
-      background-color: #f0f0f0;
+      background-color: #f7f7f7;
       border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    .result-name {
+      font-size: 1.05em;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .action-btn {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 0.95em;
+      border: none;
       border-radius: 5px;
       cursor: pointer;
+      text-decoration: none;
+      color: white;
+      display: inline-block;
     }
-    .result-button:hover {
-      background-color: #e0e0e0;
+    .nav-btn {
+      background-color: #1a73e8;
+    }
+    .nav-btn:hover {
+      background-color: #1558b0;
+    }
+    .call-btn {
+      background-color: #188038;
+    }
+    .call-btn:hover {
+      background-color: #13632c;
     }
     p.subtitle {
       color: gray;
@@ -54,7 +82,7 @@
     const locations = {};
 
     function clean(str) {
-      return str.replace(/^\"|\"$/g, '').trim();
+      return (str || '').replace(/^\"|\"$/g, '').trim();
     }
 
     // מסיר ו' החיבור מתחילת מילה (למשל "וד" -> "ד", "וטלי" -> "טלי")
@@ -77,11 +105,13 @@
       .then(data => {
         const rows = data.trim().split('\n').slice(1);
         rows.forEach(row => {
-          const [nameRaw, migrash, lonRaw, latRaw] = row.split(',');
+          const [nameRaw, migrash, lonRaw, latRaw, phoneRaw] = row.split(',');
           const name = clean(nameRaw);
+          if (!name) return;
           const lat = clean(latRaw);
           const lon = clean(lonRaw);
-          locations[name] = { lat, lon };
+          const phone = clean(phoneRaw).replace(/[^\d+]/g, '');
+          locations[name] = { lat, lon, phone };
         });
         updateResults();
       });
@@ -106,16 +136,39 @@
       }
 
       filtered.forEach(name => {
-        const button = document.createElement('button');
-        button.className = 'result-button';
-        button.textContent = name;
-        button.onclick = () => navigateTo(name);
-        resultsList.appendChild(button);
+        const { lat, lon, phone } = locations[name];
+
+        const card = document.createElement('div');
+        card.className = 'result-card';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'result-name';
+        nameEl.textContent = name;
+        card.appendChild(nameEl);
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const navBtn = document.createElement('button');
+        navBtn.className = 'action-btn nav-btn';
+        navBtn.textContent = 'ניווט';
+        navBtn.onclick = () => navigateTo(lat, lon);
+        actions.appendChild(navBtn);
+
+        if (phone) {
+          const callLink = document.createElement('a');
+          callLink.className = 'action-btn call-btn';
+          callLink.href = `tel:${phone}`;
+          callLink.textContent = 'חיוג';
+          actions.appendChild(callLink);
+        }
+
+        card.appendChild(actions);
+        resultsList.appendChild(card);
       });
     }
 
-    function navigateTo(name) {
-      const { lat, lon } = locations[name];
+    function navigateTo(lat, lon) {
       const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`;
       window.open(url, '_blank');
     }
