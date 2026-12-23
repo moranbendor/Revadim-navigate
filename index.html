@@ -202,42 +202,15 @@
 
     function openModal(name) {
       const { lat, lon, phone1, phone2 } = locations[name];
+
+      // אם אין אף מספר טלפון - ניווט ישירות ללא חלונית מתווכת
+      if (!phone1 && !phone2) {
+        navigateTo(lat, lon);
+        return;
+      }
+
       modalName.textContent = name;
       modalNavBtn.onclick = () => navigateTo(lat, lon);
 
       if (phone1) {
-        modalCallBtn1.href = `tel:${phone1}`;
-        modalCallBtn1.textContent = `חיוג (${phone1})`;
-        modalCallBtn1.style.display = 'block';
-      } else {
-        modalCallBtn1.style.display = 'none';
-      }
-
-      if (phone2) {
-        modalCallBtn2.href = `tel:${phone2}`;
-        modalCallBtn2.textContent = `חיוג (${phone2})`;
-        modalCallBtn2.style.display = 'block';
-      } else {
-        modalCallBtn2.style.display = 'none';
-      }
-
-      modal.style.display = 'flex';
-    }
-
-    function closeModal() {
-      modal.style.display = 'none';
-    }
-
-    function closeModalOnBackdrop(event) {
-      if (event.target === modal) {
-        closeModal();
-      }
-    }
-
-    function navigateTo(lat, lon) {
-      const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`;
-      window.open(url, '_blank');
-    }
-  </script>
-</body>
-</html>
+        modalCallBtn1.href =
