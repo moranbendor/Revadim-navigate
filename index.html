@@ -57,9 +57,10 @@
       return str.replace(/^\"|\"$/g, '').trim();
     }
 
-    // פונקציה שמנקה ו' החיבור מתחילת כל מילה (למשל "וטלי" -> "טלי", "ודרור" -> "דרור")
+    // מסיר ו' החיבור מתחילת מילה גם באמצע ההקלדה (למשל "וד" -> "ד", "וטלי" -> "טלי")
     function normalizeHebrewWord(word) {
-      return word.length > 2 && word.startsWith('ו') ? word.slice(1) : word;
+      if (word === 'ו') return '';
+      return word.startsWith('ו') && word.length > 1 ? word.slice(1) : word;
     }
 
     function normalizeText(text) {
@@ -67,8 +68,8 @@
         .trim()
         .toLowerCase()
         .split(/\s+/)
-        .filter(Boolean)
-        .map(normalizeHebrewWord);
+        .map(normalizeHebrewWord)
+        .filter(Boolean);
     }
 
     fetch(csvUrl)
