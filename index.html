@@ -136,6 +136,23 @@
       return (str || '').replace(/^"|"$/g, '').trim();
     }
 
+    // מפרק תא טלפון לשם ומספר (תומך ב: "מורן 052-6180848", "0526180848 מורן", או "0526180848")
+    function parsePhoneEntry(rawValue) {
+      const text = clean(rawValue);
+      if (!text) return null;
+
+      const number = text.replace(/[^\d+]/g, '');
+      if (!number) return null;
+
+      // מוציא את הספרות והתווים של המספר כדי להישאר עם השם בלבד
+      const label = text
+        .replace(/[\d+\-()]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      return { number, label };
+    }
+
     function normalizeHebrewWord(word) {
       if (word === 'ו') return '';
       return word.startsWith('ו') && word.length > 1 ? word.slice(1) : word;
@@ -163,8 +180,8 @@
           if (!name) return;
           const lon = clean(cols[2]);
           const lat = clean(cols[3]);
-          const phone1 = clean(cols[4]).replace(/[^\d+]/g, '');
-          const phone2 = clean(cols[5]).replace(/[^\d+]/g, '');
+          const phone1 = parsePhoneEntry(cols[4]);
+          const phone2 = parsePhoneEntry(cols[5]);
           locations[name] = { lat, lon, phone1, phone2 };
         });
         updateResults();
@@ -200,6 +217,18 @@
       });
     }
 
+    function setCallButton(buttonEl, phoneObj) {
+      if (phoneObj && phoneObj.number) {
+        buttonEl.href = `tel:${phoneObj.number}`;
+        buttonEl.textContent = phoneObj.label
+          ? `חיוג ל${phoneObj.label} (${phoneObj.number})`
+          : `חיוג (${phoneObj.number})`;
+        buttonEl.style.display = 'block';
+      } else {
+        buttonEl.style.display = 'none';
+      }
+    }
+
     function openModal(name) {
       const { lat, lon, phone1, phone2 } = locations[name];
 
@@ -212,21 +241,8 @@
       modalName.textContent = name;
       modalNavBtn.onclick = () => navigateTo(lat, lon);
 
-      if (phone1) {
-        modalCallBtn1.href = `tel:${phone1}`;
-        modalCallBtn1.textContent = `חיוג (${phone1})`;
-        modalCallBtn1.style.display = 'block';
-      } else {
-        modalCallBtn1.style.display = 'none';
-      }
-
-      if (phone2) {
-        modalCallBtn2.href = `tel:${phone2}`;
-        modalCallBtn2.textContent = `חיוג (${phone2})`;
-        modalCallBtn2.style.display = 'block';
-      } else {
-        modalCallBtn2.style.display = 'none';
-      }
+      setCallButton(modalCallBtn1, phone1);
+      setCallButton(modalCallBtn2, phone2);
 
       modal.style.display = 'flex';
     }
